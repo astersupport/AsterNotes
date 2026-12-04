@@ -24,7 +24,7 @@
 
 相比传统将正文与图片附件分散存放的 Markdown 工具，Aster Notes 以自包含的单文件 `.textpack`（TextBundle v2 ZIP 容器）作为核心格式——单文件封装正文、图片与元数据。配合 **Syncthing** 等本地同步工具，无需配置图床即可在电脑与手机间实现零裂图、高可靠的跨端同步。
 
-> **致谢与来源声明**：本项目基于开源项目 [sonicacd/tumblingcatmd](https://github.com/sonicacd/tumblingcatmd) 进行深度二次开发，完整保留并遵循根目录 `LICENSE` 所载开源协议。
+> **致谢与来源声明**：本项目基于开源项目 [sonicacd/tumblingcatmd](https://github.com/sonicacd/tumblingcatmd) 进行深度二次开发，本项目以 GPL-3.0 发布，上游原有部分保留 Apache-2.0 声明。
 
 ### ✨ 核心特性
 
