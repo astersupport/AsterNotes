@@ -163,7 +163,7 @@ mod tests {
             "content://provider/document/note.md",
             "relative.md",
             "C:/not-a-document.exe",
-            "C:/rollcat-missing-test.md",
+            "C:/asternotes-missing-test.md",
         ] {
             assert!(canonical_document(Path::new(path)).is_err(), "{path}");
         }
@@ -172,7 +172,7 @@ mod tests {
     #[test]
     fn bounds_durable_allowlist_and_reports_invalid_storage() {
         let file =
-            std::env::temp_dir().join(format!("rollcat-recent-test-{}.json", std::process::id()));
+            std::env::temp_dir().join(format!("asternotes-recent-test-{}.json", std::process::id()));
         let paths: Vec<String> = (0..30)
             .map(|index| format!("C:/notes/{index}.md"))
             .collect();

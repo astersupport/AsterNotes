@@ -1,8 +1,8 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
-  "productName": "滚猫md",
-  "version": "0.5.6",
-  "identifier": "local.light-markdown-editor",
+  "$schema": "./gen/schemas/desktop-schema.json",
+  "productName": "Aster Notes",
+  "version": "0.1.0",
+  "identifier": "com.jet.asternotes",
   "build": {
     "beforeDevCommand": "npm run dev:vite",
     "devUrl": "http://127.0.0.1:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "滚猫md",
+        "title": "Aster Notes",
         "width": 1280,
         "height": 820,
         "minWidth": 860,
@@ -38,7 +38,7 @@
       "icons/icon.ico"
     ],
     "category": "Productivity",
-    "shortDescription": "滚猫md（rollcat-md）",
-    "longDescription": "一个面向 Windows 和 Android 的轻量 Markdown 阅读与编辑器，支持大型 Markdown 文档流畅处理。"
+    "shortDescription": "Aster Notes",
+    "longDescription": "一个面向 Windows 和 Android 的轻量 Markdown/Textpack 笔记软件"
   }
 }

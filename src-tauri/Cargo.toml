@@ -1,15 +1,15 @@
 [package]
-name = "rollcat-md"
-version = "0.5.6"
-description = "rollcat-md — a lightweight Markdown reader and editor for Windows and Android."
-authors = ["sonicacd"]
+name = "AsterNotes"
+version = "0.1.0"
+description = "Aster Notes — a lightweight Markdown/Textpack Notes for Windows and Android."
+authors = ["Jet"]
 license = "Apache-2.0"
-repository = "https://github.com/sonicacd/rollcatmd"
-homepage = "https://github.com/sonicacd/rollcatmd"
+repository = ""
+homepage = ""
 edition = "2021"
 
 [lib]
-name = "rollcat_md_lib"
+name = "aster_notes_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

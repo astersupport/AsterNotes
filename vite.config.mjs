@@ -15,7 +15,10 @@ export default defineConfig({
           port: 1421
         }
       : undefined,
-    strictPort: true
+    strictPort: true,
+    watch: {
+      ignored: ['**/src-tauri/**']
+    }
   },
   build: {
     outDir: 'dist-renderer',

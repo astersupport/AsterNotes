@@ -187,7 +187,7 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             _app.manage(AndroidMedia(_api.register_android_plugin(
-                "com.sonicacd.rollcatmd",
+                "com.jet.asternotes",
                 "DocumentMediaPlugin",
             )?));
             Ok(())
@@ -360,7 +360,7 @@ mod tests {
     #[test]
     fn saves_unique_images_and_checks_signature() {
         let directory = std::env::temp_dir().join(format!(
-            "rollcat-media-test-{}-{}",
+            "asternotes-media-test-{}-{}",
             std::process::id(),
             IMAGE_SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));

@@ -1,32 +1,49 @@
-# Dependencies and generated builds
-/node_modules/
-/dist-renderer/
-/src-tauri/target/
-/release/
-/work/
-/.android-toolchain/
+# ==================== 依赖与前端编译产物 ====================
+node_modules/
+dist/
+dist-renderer/
+.vite/
+*.local
 
-# Local development state
-/.agents/
-/.backups/
-/.codex/
-/.vscode/
-/.idea/
+# ==================== Rust / Tauri 构建缓存与成品 ====================
+src-tauri/target/
+src-tauri/debug/
+src-tauri/release/
+src-tauri/WixTools/
+release-dist/
+*.exe
+*.msi
+*.dll
+*.pdb
+*.apk
+*.aab
 
-# Environment files and logs
-.env
-.env.*
-!.env.example
-*.log
-npm-debug.log*
+# ==================== Android Gradle 缓存与签名私钥 ====================
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/app/.cxx/
+src-tauri/gen/android/local.properties
+src-tauri/gen/android/keystore.properties
+src-tauri/gen/android/app/src/main/jniLibs/
+*.keystore
+*.jks
+*.p12
 
-# Ignore currently unused generated Apple icons
-/src-tauri/icons/ios/
-/src-tauri/icons/icon.icns
-/src-tauri/icons/64x64.png
-/src-tauri/icons/Square*.png
-/src-tauri/icons/StoreLogo.png
-
-# Operating-system metadata
+# ==================== 编辑器、系统与临时备份 ====================
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.bak
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

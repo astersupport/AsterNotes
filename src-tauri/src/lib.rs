@@ -2,6 +2,7 @@ mod atomic_save;
 mod document_media;
 mod recent_files;
 mod windows_associations;
+mod vault;
 
 use std::{
     env, fs,
@@ -123,12 +124,34 @@ pub fn run() {
         .manage(recent_files::RecentFiles::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(vault::init_plugin())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(document_media::init())
         .invoke_handler(tauri::generate_handler![
             get_initial_file,
             take_opened_urls,
+			
+			vault::pick_android_vault,
+			vault::scan_vault_tree,
+			vault::read_vault_file,
+			vault::write_vault_file,
+			vault::create_vault_note,
+			vault::create_unique_vault_folder,
+			vault::rename_vault_item,
+			vault::delete_vault_item,
+			vault::duplicate_vault_file,
+			vault::move_vault_item,
+			vault::trash_vault_item,
+            vault::list_vault_trash,
+            vault::restore_vault_trash_item,
+            vault::delete_vault_trash_item,
+			vault::empty_vault_trash,
+            vault::read_vault_asset,
+			vault::open_vault_asset,
+			vault::save_vault_attachment,
+            vault::reveal_in_explorer,
+	
             write_text_file_atomic,
             write_binary_file_atomic,
             document_media::read_local_image,

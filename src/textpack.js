@@ -179,34 +179,238 @@ export function isTextPackFile(filePath, input) {
     && ((bytes[2] === 3 && bytes[3] === 4) || (bytes[2] === 5 && bytes[3] === 6));
 }
 
+const ASTER_META_KEY = 'com.jet.asternotes';
+
+function inflateZipEntry(bytes, entry) {
+  const data = bytes.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
+  let result;
+  if (entry.method === 0) {
+    result = new Uint8Array(data);
+  } else {
+    result = new Uint8Array(entry.size);
+    let written = 0;
+    const inflater = new Inflate((chunk) => {
+      if (written + chunk.length > entry.size) throw invalid('解压大小超过声明值');
+      result.set(chunk, written);
+      written += chunk.length;
+    });
+    try {
+      if (data.length < 2) throw invalid();
+      for (let offset = 0; offset < data.length; offset += 8192) {
+        inflater.push(data.subarray(offset, offset + 8192), offset + 8192 >= data.length);
+      }
+    } catch (error) {
+      throw invalid(`解压失败：${error.message}`);
+    }
+    if (written !== entry.size) throw invalid('解压后文件大小不一致');
+  }
+  if (crc32(result) !== entry.checksum) throw invalid('文件 CRC 校验失败，压缩包可能损坏');
+  return result;
+}
+
+export function generateNoteId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function getTextPackNoteId(textPack) {
+  if (!textPack?.files) return null;
+  const infoBytes = textPack.files[`${textPack.root}info.json`];
+  if (!infoBytes) return null;
+  try {
+    const info = JSON.parse(utf8.decode(infoBytes));
+    const id = info?.[ASTER_META_KEY]?.noteId;
+    return typeof id === 'string' && id.trim() ? id.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function ensureTextPackNoteId(textPack, { forceNew = false } = {}) {
+  checkContainer(textPack);
+  const infoKey = `${textPack.root}info.json`;
+  let info = { version: 2, type: MARKDOWN_TYPE, creatorIdentifier: ASTER_META_KEY };
+  if (textPack.files[infoKey]) {
+    try {
+      const parsed = JSON.parse(utf8.decode(textPack.files[infoKey]));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        info = parsed;
+      }
+    } catch {}
+  }
+
+  const existingId = info?.[ASTER_META_KEY]?.noteId;
+  if (!forceNew && typeof existingId === 'string' && existingId.trim()) {
+    return { textPack, noteId: existingId.trim(), changed: false };
+  }
+
+  const noteId = generateNoteId();
+  const prevMeta = (info[ASTER_META_KEY] && typeof info[ASTER_META_KEY] === 'object' && !Array.isArray(info[ASTER_META_KEY]))
+    ? info[ASTER_META_KEY]
+    : {};
+  const nextInfo = {
+    ...info,
+    [ASTER_META_KEY]: {
+      ...prevMeta,
+      noteId
+    }
+  };
+  const nextInfoBytes = encoder.encode(JSON.stringify(nextInfo, null, 2) + '\n');
+  const nextTextPack = {
+    ...textPack,
+    files: {
+      ...textPack.files,
+      [infoKey]: nextInfoBytes
+    }
+  };
+  return { textPack: nextTextPack, noteId, changed: true };
+}
+
+export function peekTextPackNoteId(input) {
+  try {
+    const bytes = bytesOf(input);
+    const entries = inspectZip(bytes);
+    const infoEntry = entries.find((entry) => /^(?:[^/]+\.textbundle\/)?info\.json$/i.test(entry.name));
+    if (!infoEntry || infoEntry.size > 256 * 1024) return null;
+    const raw = inflateZipEntry(bytes, infoEntry);
+    const info = JSON.parse(utf8.decode(raw));
+    const id = info?.[ASTER_META_KEY]?.noteId;
+    return typeof id === 'string' && id.trim() ? id.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+
+const MAX_INDEX_TEXT_BYTES = 8 * 1024 * 1024;
+const utf8Lossy = new TextDecoder('utf-8', { fatal: false });
+
+export function getTextPackAsterMeta(textPack) {
+  if (!textPack?.files) return { noteId: null, tags: [], pinned: false };
+  const infoBytes = textPack.files[`${textPack.root}info.json`];
+  if (!infoBytes) return { noteId: null, tags: [], pinned: false };
+  try {
+    const info = JSON.parse(utf8.decode(infoBytes));
+    const meta = info?.[ASTER_META_KEY];
+    const noteId = typeof meta?.noteId === 'string' && meta.noteId.trim() ? meta.noteId.trim() : null;
+    const tags = Array.isArray(meta?.tags)
+      ? meta.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim())
+      : [];
+    const pinned = Boolean(meta?.pinned);
+    return { noteId, tags, pinned };
+  } catch {
+    return { noteId: null, tags: [], pinned: false };
+  }
+}
+
+export function updateTextPackAsterMeta(textPack, patch = {}) {
+  checkContainer(textPack);
+  const infoKey = `${textPack.root}info.json`;
+  let info = { version: 2, type: MARKDOWN_TYPE, creatorIdentifier: ASTER_META_KEY };
+  if (textPack.files[infoKey]) {
+    try {
+      const parsed = JSON.parse(utf8.decode(textPack.files[infoKey]));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        info = parsed;
+      }
+    } catch {}
+  }
+
+  const prevMeta = (info[ASTER_META_KEY] && typeof info[ASTER_META_KEY] === 'object' && !Array.isArray(info[ASTER_META_KEY]))
+    ? { ...info[ASTER_META_KEY] }
+    : {};
+
+  if (typeof prevMeta.noteId !== 'string' || !prevMeta.noteId.trim()) {
+    prevMeta.noteId = generateNoteId();
+  }
+
+  if (Object.hasOwn(patch, 'pinned')) {
+    if (patch.pinned) prevMeta.pinned = true;
+    else delete prevMeta.pinned;
+  }
+
+  if (Object.hasOwn(patch, 'tags')) {
+    const seen = new Set();
+    const cleanTags = [];
+    for (const raw of Array.isArray(patch.tags) ? patch.tags : []) {
+      const tag = String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '-');
+      if (!tag) continue;
+      const key = tag.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      cleanTags.push(tag);
+    }
+    if (cleanTags.length) prevMeta.tags = cleanTags;
+    else delete prevMeta.tags;
+  }
+
+  const nextInfo = {
+    ...info,
+    [ASTER_META_KEY]: prevMeta
+  };
+  const nextTextPack = {
+    ...textPack,
+    files: {
+      ...textPack.files,
+      [infoKey]: encoder.encode(JSON.stringify(nextInfo, null, 2) + '\n')
+    }
+  };
+
+  return {
+    textPack: nextTextPack,
+    meta: {
+      noteId: prevMeta.noteId,
+      pinned: Boolean(prevMeta.pinned),
+      tags: Array.isArray(prevMeta.tags) ? prevMeta.tags : []
+    }
+  };
+}
+
+// 仅解压 info.json 与 text.md，完全跳过 assets/ 图片，用于毫秒级全文索引
+export function peekTextPackForIndex(input) {
+  try {
+    const bytes = bytesOf(input);
+    const entries = inspectZip(bytes);
+    let noteId = null;
+    let tags = [];
+    let pinned = false;
+    let markdown = '';
+
+    const infoEntry = entries.find((entry) => /^(?:[^/]+\.textbundle\/)?info\.json$/i.test(entry.name));
+    if (infoEntry && infoEntry.size <= 256 * 1024) {
+      try {
+        const info = JSON.parse(utf8.decode(inflateZipEntry(bytes, infoEntry)));
+        const meta = info?.[ASTER_META_KEY];
+        if (typeof meta?.noteId === 'string' && meta.noteId.trim()) {
+          noteId = meta.noteId.trim();
+        }
+        if (Array.isArray(meta?.tags)) {
+          tags = meta.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim());
+        }
+        pinned = Boolean(meta?.pinned);
+      } catch {}
+    }
+
+    const textEntry = entries.find((entry) => /^(?:[^/]+\.textbundle\/)?text\.(md|markdown)$/i.test(entry.name));
+    if (textEntry && textEntry.size <= MAX_INDEX_TEXT_BYTES) {
+      markdown = utf8Lossy.decode(inflateZipEntry(bytes, textEntry));
+    }
+
+    return { noteId, tags, pinned, markdown };
+  } catch {
+    return null;
+  }
+}
+
+
 export async function decodeTextPack(input) {
   const bytes = bytesOf(input);
   const entries = inspectZip(bytes);
   const files = Object.create(null);
   for (const entry of entries) {
-    const data = bytes.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
-    let result;
-    if (entry.method === 0) result = new Uint8Array(data);
-    else {
-      result = new Uint8Array(entry.size);
-      let written = 0;
-      const inflater = new Inflate((chunk) => {
-        if (written + chunk.length > entry.size) throw invalid('解压大小超过声明值');
-        result.set(chunk, written);
-        written += chunk.length;
-      });
-      try {
-        if (data.length < 2) throw invalid();
-        // A small compressed chunk bounds the temporary output even if the
-        // attacker lies about the ZIP size; check actual output on every push.
-        for (let offset = 0; offset < data.length; offset += 8192) {
-          inflater.push(data.subarray(offset, offset + 8192), offset + 8192 >= data.length);
-        }
-      } catch (error) { throw invalid(`解压失败：${error.message}`); }
-      if (written !== entry.size) throw invalid('解压后文件大小不一致');
-    }
-    if (crc32(result) !== entry.checksum) throw invalid('文件 CRC 校验失败，压缩包可能损坏');
-    files[entry.name] = result;
+    files[entry.name] = inflateZipEntry(bytes, entry);
   }
   const textPack = inspectBundle(files);
   const markdown = files[textPack.textPath];
@@ -217,14 +421,125 @@ export async function decodeTextPack(input) {
 }
 
 export function createTextPack() {
+  const noteId = generateNoteId();
   return {
     format: 'textpack', root: '', textPath: 'text.md',
     files: {
-      'info.json': encoder.encode(JSON.stringify({ version: 2, type: MARKDOWN_TYPE, creatorIdentifier: 'local.light-markdown-editor' }, null, 2) + '\n'),
+      'info.json': encoder.encode(JSON.stringify({
+        version: 2,
+        type: MARKDOWN_TYPE,
+        creatorIdentifier: ASTER_META_KEY,
+        [ASTER_META_KEY]: { noteId }
+      }, null, 2) + '\n'),
       'text.md': new Uint8Array(0)
     }
   };
 }
+
+const PRUNABLE_IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|avif|svg)$/i;
+
+function normalizeAssetRef(raw) {
+  let path = String(raw || '').trim();
+  if (!path) return '';
+  if (path.startsWith('<') && path.endsWith('>')) {
+    path = path.slice(1, -1).trim();
+  }
+  path = path.split(/[?#]/, 1)[0].trim();
+  try {
+    path = decodeURIComponent(path);
+  } catch {}
+  path = path.replace(/\\/g, '/');
+  while (path.startsWith('./')) path = path.slice(2);
+  while (path.startsWith('/')) path = path.slice(1);
+  return path.normalize('NFC').toLowerCase();
+}
+
+function collectReferencedAssetPaths(markdown) {
+  const text = String(markdown || '');
+  const refs = new Set();
+  const add = (candidate) => {
+    const norm = normalizeAssetRef(candidate);
+    if (norm) refs.add(norm);
+  };
+
+  // 1. Markdown 行内图片与链接：![alt](url "title") / [text](<url>)
+  const mdLinkRe = /!?\[[^\]]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))/g;
+  for (const m of text.matchAll(mdLinkRe)) {
+    add(m[1] || m[2]);
+  }
+
+  // 2. Markdown 引用式链接定义：[id]: assets/image-1.png
+  const refDefRe = /^\s*\[[^\]]+\]:\s*(?:<([^>\r\n]+)>|(\S+))/gm;
+  for (const m of text.matchAll(refDefRe)) {
+    add(m[1] || m[2]);
+  }
+
+  // 3. HTML <img src="..."> / <a href="...">
+  const htmlAttrRe = /\b(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi;
+  for (const m of text.matchAll(htmlAttrRe)) {
+    add(m[1] || m[2] || m[3]);
+  }
+
+  // 4. Obsidian Wikilink：![[assets/image-1.png]] / ![[image-1.png|300]]
+  const wikiRe = /!?\[\[([^\]|#\r\n]+)/g;
+  for (const m of text.matchAll(wikiRe)) {
+    add(m[1]);
+  }
+
+  return refs;
+}
+
+// 仅从待写盘容器副本中剔除 assets/ 下未被引用的图片，不修改原内存容器以保留会话内 Ctrl+Z 撤回能力
+export function pruneOrphanTextPackAssets(textPack, serializedContent) {
+  checkContainer(textPack);
+  const markdown = String(serializedContent || '');
+  const lowerMarkdown = markdown.normalize('NFC').toLowerCase();
+  const refs = collectReferencedAssetPaths(markdown);
+  const assetsPrefix = `${textPack.root}assets/`;
+
+  const nextFiles = {};
+  const removed = [];
+
+  for (const [key, bytes] of Object.entries(textPack.files)) {
+    if (!key.startsWith(assetsPrefix) || key.endsWith('/')) {
+      nextFiles[key] = bytes;
+      continue;
+    }
+
+    const relPath = key.slice(textPack.root.length);
+    // 仅清理图片文件，若用户手动在 assets/ 放入其他附件则原样保留
+    if (!PRUNABLE_IMAGE_EXT_RE.test(relPath)) {
+      nextFiles[key] = bytes;
+      continue;
+    }
+
+    const normRel = relPath.normalize('NFC').toLowerCase();
+    const fileNameLower = relPath.slice('assets/'.length).normalize('NFC').toLowerCase();
+    const encodedRel = encodeURI(relPath).normalize('NFC').toLowerCase();
+
+    const isReferenced =
+      refs.has(normRel) ||
+      refs.has(fileNameLower) ||
+      lowerMarkdown.includes(normRel) ||
+      lowerMarkdown.includes(encodedRel);
+
+    if (isReferenced) {
+      nextFiles[key] = bytes;
+    } else {
+      removed.push(relPath);
+    }
+  }
+
+  if (!removed.length) {
+    return { textPack, removed };
+  }
+
+  return {
+    textPack: { ...textPack, files: nextFiles },
+    removed
+  };
+}
+
 
 export async function encodeTextPack(textPack, serializedContent) {
   checkContainer(textPack);

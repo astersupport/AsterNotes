@@ -59,7 +59,7 @@ fn create_temporary_file(target: &Path) -> io::Result<(PathBuf, File)> {
         let id = NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed);
         // Keep this independent of the target name so a valid long filename
         // does not exceed the filesystem's component limit after adding suffixes.
-        let temporary_name = format!(".rollcat-md-{}-{id}.tmp", process::id());
+        let temporary_name = format!(".asternotes-{}-{id}.tmp", process::id());
         let temporary_path = parent.join(temporary_name);
 
         match OpenOptions::new()
@@ -262,7 +262,7 @@ mod tests {
             loop {
                 let id = NEXT_TEST_ID.fetch_add(1, Ordering::Relaxed);
                 let path = std::env::temp_dir().join(format!(
-                    "rollcat-md-atomic-save-test-{}-{id}",
+                    "asternotes-atomic-save-test-{}-{id}",
                     process::id()
                 ));
                 match fs::create_dir(&path) {

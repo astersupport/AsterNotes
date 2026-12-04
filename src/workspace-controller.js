@@ -87,7 +87,11 @@ export function createWorkspaceController(api, options = {}) {
     return result;
   };
 
-  function closeMenus() { document.querySelectorAll('.sidebar details[open]').forEach((menu) => { menu.open = false; }); }
+  function closeMenus(except = null) {
+    document.querySelectorAll('.sidebar details[open]').forEach((menu) => {
+      if (menu !== except) menu.open = false;
+    });
+  }
   function showDialog(id) { closeMenus(); if (!$(id).open) $(id).showModal(); }
   function updateOutlineVisibility(open = !$('outlinePanel').hidden) {
     $('outlineToggle').hidden = !preferences.outlineEnabled;
@@ -399,9 +403,14 @@ export function createWorkspaceController(api, options = {}) {
       } catch (error) { reportStorageError(error); }
       finally { button.disabled = false; }
     };
+    document.querySelectorAll('.sidebar details').forEach((menu) => {
+      menu.addEventListener('toggle', () => {
+        if (menu.open) closeMenus(menu);
+      });
+    });
     document.addEventListener('click', (event) => {
       if (!event.target.closest('.sidebar details')) closeMenus();
-      if (event.target.closest('.sidebar details button')) closeMenus();
+      if (event.target.closest('.sidebar details .popover-panel button')) closeMenus();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {

@@ -4,94 +4,226 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' tauri: asset: data: blob:; img-src 'self' tauri: asset: file: data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' blob: https: ipc: http://ipc.localhost https://ipc.localhost;">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>滚猫md</title>
+  <title>Aster Notes</title>
 </head>
 <body>
   <div class="app-shell">
-    <header class="sidebar" aria-label="文档工具栏">
-      <div class="document-strip">
-        <div class="brand" title="滚猫md">
-          <div class="brand-mark"><img class="brand-icon" src="/src/assets/cat-md-icon.png" alt="滚猫md"></div>
-        </div>
-        <div class="mobile-document-meta" aria-label="当前文档">
-          <span id="mobileDocumentName">未命名.md</span>
-          <span id="mobileDirtyState" aria-hidden="true"></span>
-        </div>
-        <footer class="statusbar" aria-label="文档状态">
-          <span id="statusText" role="status" aria-live="polite" aria-atomic="true">已就绪</span>
-          <span id="countText" aria-live="off" title="文档字符数；可在阅读设置中开启 token 估算">0 字符</span>
-        </footer>
-        <details class="toolbar-popover preferences-popover" id="preferencesMenu">
-          <summary class="tool-button" id="preferencesButton" title="阅读设置" aria-controls="preferencesPanel">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg>
-            <span>阅读设置</span>
-          </summary>
-          <section class="popover-panel preferences-panel" id="preferencesPanel" aria-label="阅读设置">
-            <div class="popover-heading">阅读设置<span>自动记住你的选择</span></div>
-            <label class="preference-row" for="fontSizeSelect"><span>文字大小</span><select id="fontSizeSelect"><option value="14">14 px</option><option value="16" selected>16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="24">24 px</option></select></label>
-            <label class="preference-row" for="lineHeightSelect"><span>行间距</span><select id="lineHeightSelect"><option value="1.5" selected>紧凑 · 1.5</option><option value="1.7">舒适 · 1.7</option><option value="2">宽松 · 2.0</option></select></label>
-            <label class="preference-row" for="contentWidthSelect"><span>正文宽度</span><select id="contentWidthSelect"><option value="1200" selected>标准 · 1200 px</option><option value="1600">宽幅 · 1600 px</option><option value="2100">超宽 · 2100 px</option><option value="full">铺满可用宽度</option></select></label>
-            <div class="popover-divider"></div>
-            <label class="preference-check" for="outlineEnabled"><span><strong>启用章节大纲</strong><small>在工具栏显示大纲入口</small></span><input id="outlineEnabled" type="checkbox" checked></label>
-            <label class="preference-check" for="showTokens"><span><strong>显示 tokens 估算</strong><small>在字符数旁显示，实际分词因模型而异</small></span><input id="showTokens" type="checkbox"></label>
-          </section>
-        </details>
-        <label class="theme-control" id="mobileThemeControl" for="themeSelect">
-          <span class="meta-label">主题</span>
-          <select id="themeSelect" aria-label="界面主题"><option value="black">纯黑</option><option value="white">纯白</option><option value="eye">护眼</option></select>
-        </label>
-        <button class="mobile-chrome-toggle" id="mobileChromeToggle" type="button" aria-expanded="true" aria-controls="mobileFileToolbar mobileModeSwitch mobileThemeControl preferencesMenu mobileFormattingToolbar" title="收起界面控件">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 14.5 5.5-5 5.5 5"></path></svg>
-          <span class="mobile-chrome-toggle-label">收起界面控件</span>
-        </button>
-      </div>
-      <div class="action-strip">
-        <nav class="toolbar" id="mobileFileToolbar" aria-label="文件、编辑和帮助操作">
-          <button class="tool-button" id="newButton" type="button" title="新建（Ctrl+N）" aria-keyshortcuts="Control+N Meta+N"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9l-6-6Z"/><path d="M13 3v6h6M9 15h6m-3-3v6"/></svg><span>新建</span></button>
-          <button class="tool-button" id="openButton" type="button" title="打开（Ctrl+O）" aria-keyshortcuts="Control+O Meta+O"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 10h18l-3 10H5L3 10Z"/></svg><span>打开</span></button>
-          <button class="tool-button primary" id="saveButton" type="button" title="保存（Ctrl+S）" aria-keyshortcuts="Control+S Meta+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8"/></svg><span>保存</span></button>
-          <span class="toolbar-separator" aria-hidden="true"></span>
-          <button class="tool-button" id="findButton" type="button" title="查找和替换（Ctrl+F）" aria-controls="findReplacePanel" aria-keyshortcuts="Control+F Meta+F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>查找</span></button>
-          <button class="tool-button" id="outlineToggle" type="button" aria-expanded="false" aria-controls="outlinePanel" title="展开章节大纲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span>大纲</span></button>
-          <details class="toolbar-popover more-popover" id="moreMenu">
-            <summary class="tool-button" id="moreButton" title="更多操作" aria-controls="morePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>更多</span></summary>
-            <div class="popover-panel more-panel" id="morePanel">
-              <span class="menu-label">文档</span>
-              <button id="newTextPackButton" type="button"><span>新建 TextPack</span><span class="menu-hint">内置图片</span></button>
-              <button id="recentButton" type="button" aria-haspopup="dialog" aria-controls="recentDialog"><span>最近打开</span><span class="menu-hint">继续阅读</span></button>
-              <button id="saveAsButton" type="button" aria-keyshortcuts="Control+Shift+S Meta+Shift+S"><span>另存为</span><kbd>Ctrl+Shift+S</kbd></button>
-              <button id="saveTextPackButton" type="button"><span>另存为 TextPack</span><span class="menu-hint">打包本地图片</span></button>
-              <button id="draftsButton" type="button" aria-haspopup="dialog" aria-controls="draftsDialog"><span>恢复草稿</span></button>
+    <header class="sidebar topbar-single" aria-label="文档工具栏">
+      <div class="topbar-left">
+        <button class="tool-button icon-only-btn" id="toggleSidebarBtn" type="button" title="隐藏 / 展开左侧仓库栏">◧</button>
+        <nav class="toolbar" id="mobileFileToolbar" aria-label="文件、编辑、视图和更多">
+          <!-- 文件菜单 -->
+          <details class="toolbar-popover" id="fileMenu">
+            <summary class="tool-button" title="文件操作"><span>文件<i class="menu-caret">▾</i></span></summary>
+            <div class="popover-panel more-panel">
+              <button id="newTextPackButton" type="button" aria-keyshortcuts="Control+N Meta+N"><span>新建 TextPack</span><kbd>Ctrl+N</kbd></button>
+              <button id="openButton" type="button" aria-keyshortcuts="Control+O Meta+O"><span>打开文件</span><kbd>Ctrl+O</kbd></button>
+              <button id="recentButton" type="button" aria-haspopup="dialog" aria-controls="recentDialog"><span>最近打开</span></button>
               <div class="popover-divider"></div>
-              <span class="menu-label">编辑与分享</span>
+              <button id="saveButton" type="button" aria-keyshortcuts="Control+S Meta+S"><span>保存</span><kbd>Ctrl+S</kbd></button>
+              <button id="saveAsButton" type="button" aria-keyshortcuts="Control+Shift+S Meta+Shift+S"><span>另存为</span><kbd>Ctrl+Shift+S</kbd></button>
+              <button id="saveTextPackButton" type="button"><span>另存为 TextPack</span><span class="menu-hint">打包图片</span></button>
+              <div class="popover-divider"></div>
+              <button id="exportImageButton" type="button" aria-haspopup="dialog" aria-controls="imageExportDialog"><span>导出全文图片</span></button>
+              <button id="exportPdfButton" type="button"><span>导出为 PDF</span></button>
+            </div>
+          </details>
+
+          <!-- 编辑菜单 -->
+          <details class="toolbar-popover" id="editMenu">
+            <summary class="tool-button" title="编辑操作"><span>编辑<i class="menu-caret">▾</i></span></summary>
+            <div class="popover-panel more-panel">
+              <button id="findButton" type="button" aria-controls="findReplacePanel" aria-keyshortcuts="Control+F Meta+F"><span>查找和替换</span><kbd>Ctrl+F</kbd></button>
               <button id="goToLineButton" type="button" aria-haspopup="dialog" aria-controls="goToLineDialog" aria-keyshortcuts="Control+G Meta+G"><span>跳转到行</span><kbd>Ctrl+G</kbd></button>
-              <button id="linkImageFolderButton" type="button" hidden><span>关联图片文件夹</span></button>
+              <div class="popover-divider"></div>
               <button id="insertImageButton" type="button"><span>插入本地图片</span></button>
               <button id="copySelectionImageButton" type="button"><span>选中内容复制为图片</span></button>
-              <button id="exportImageButton" type="button" aria-haspopup="dialog" aria-controls="imageExportDialog"><span>导出全文图片</span></button>
-              <div class="popover-divider" data-windows-integration hidden></div>
-              <span class="menu-label" data-windows-integration hidden>Windows</span>
-              <button id="registerOpenWithButton" type="button" data-windows-integration hidden title="将当前 EXE 加入文档右键菜单的打开方式；移动 EXE 后请重新添加"><span>添加到右键打开方式</span></button>
-              <button id="defaultMarkdownButton" type="button" data-windows-integration hidden title="打开 Windows 默认应用设置，选择 .md → 滚猫md 并确认"><span>设为默认 .md 程序</span><span class="menu-hint">系统设置</span></button>
+              <div class="popover-divider"></div>
+              <button id="draftsButton" type="button" aria-haspopup="dialog" aria-controls="draftsDialog"><span>恢复草稿</span></button>
+            </div>
+          </details>
+
+          <!-- 视图菜单 -->
+          <details class="toolbar-popover" id="viewMenu">
+            <summary class="tool-button" title="视图与样式设置"><span>视图<i class="menu-caret">▾</i></span></summary>
+            <div class="popover-panel more-panel view-menu-panel" id="preferencesPanel">
+              <button id="outlineToggle" type="button" aria-expanded="false" aria-controls="outlinePanel">
+                <span>章节大纲</span>
+              </button>
+
+              <div class="submenu-item" data-submenu="editMode">
+                <div class="submenu-trigger" role="menuitem" tabindex="0" aria-haspopup="menu">
+                  <span>编辑模式</span>
+                  <span class="submenu-right"><span class="menu-hint" id="editModeCurrentLabel">编辑模式</span><span class="submenu-arrow">▸</span></span>
+                </div>
+                <div class="submenu-panel" role="menu">
+                  <button id="wysiwygMode" type="button" aria-pressed="true" aria-keyshortcuts="Control+1 Meta+1">
+                    <span class="check-slot">✓</span><span>编辑模式</span><kbd>Ctrl+1</kbd>
+                  </button>
+                  <button id="markdownMode" type="button" aria-pressed="false" aria-keyshortcuts="Control+2 Meta+2">
+                    <span class="check-slot">✓</span><span>源码模式</span><kbd>Ctrl+2</kbd>
+                  </button>
+                  <button id="readerMode" type="button" aria-pressed="false" aria-keyshortcuts="Control+3 Meta+3">
+                    <span class="check-slot">✓</span><span>阅读模式</span><kbd>Ctrl+3</kbd>
+                  </button>
+                </div>
+              </div>
+
+              <div class="submenu-item" data-submenu="displayMode">
+                <div class="submenu-trigger" role="menuitem" tabindex="0" aria-haspopup="menu">
+                  <span>显示模式</span>
+                  <span class="submenu-right"><span class="menu-hint" id="themeCurrentLabel">护眼模式</span><span class="submenu-arrow">▸</span></span>
+                </div>
+                <div class="submenu-panel" role="menu">
+                  <button type="button" class="theme-option-btn" data-theme-value="white">
+                    <span class="check-slot">✓</span><span>浅色模式</span>
+                  </button>
+                  <button type="button" class="theme-option-btn" data-theme-value="black">
+                    <span class="check-slot">✓</span><span>深色模式</span>
+                  </button>
+                  <button type="button" class="theme-option-btn" data-theme-value="eye">
+                    <span class="check-slot">✓</span><span>护眼模式</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <label class="slider-row" for="fontSizeSlider">
+                  <div class="slider-head"><span>文字大小</span><span class="slider-val" id="fontSizeValue">16 px</span></div>
+                  <input id="fontSizeSlider" type="range" min="0" max="4" step="1" value="1">
+                </label>
+
+                <label class="slider-row" for="lineHeightSlider">
+                  <div class="slider-head"><span>行间距</span><span class="slider-val" id="lineHeightValue">1.5</span></div>
+                  <input id="lineHeightSlider" type="range" min="0" max="2" step="1" value="0">
+                </label>
+
+                <label class="slider-row" for="contentWidthSlider">
+                  <div class="slider-head"><span>正文宽度</span><span class="slider-val" id="contentWidthValue">1200 px</span></div>
+                  <input id="contentWidthSlider" type="range" min="0" max="3" step="1" value="0">
+                </label>
+              </div>
+
+              <div class="popover-divider"></div>
+              <div class="view-stat-row">
+                <span>字符数统计</span>
+                <strong id="viewMenuCountMirror">0 字符</strong>
+              </div>
+              <label class="preference-check view-token-check" for="showTokens">
+                <span><strong>显示 tokens 估算</strong><small>在字符统计旁显示估算值</small></span>
+                <input id="showTokens" type="checkbox">
+              </label>
+
+              <div hidden>
+                <span class="theme-control">
+                  <select id="themeSelect" aria-label="显示模式">
+                    <option value="white">浅色模式</option>
+                    <option value="black">深色模式</option>
+                    <option value="eye" selected>护眼模式</option>
+                  </select>
+                </span>
+                <select id="fontSizeSelect">
+                  <option value="14">14 px</option>
+                  <option value="16" selected>16 px</option>
+                  <option value="18">18 px</option>
+                  <option value="20">20 px</option>
+                  <option value="24">24 px</option>
+                </select>
+                <select id="lineHeightSelect">
+                  <option value="1.5" selected>1.5</option>
+                  <option value="1.7">1.7</option>
+                  <option value="2">2.0</option>
+                </select>
+                <select id="contentWidthSelect">
+                  <option value="1200" selected>1200 px</option>
+                  <option value="1600">1600 px</option>
+                  <option value="2100">2100 px</option>
+                  <option value="full">铺满</option>
+                </select>
+                <input id="outlineEnabled" type="checkbox" checked>
+              </div>
+            </div>
+          </details>
+
+          <!-- 更多菜单 -->
+          <details class="toolbar-popover more-popover" id="moreMenu">
+            <summary class="tool-button" id="moreButton" title="更多操作" aria-controls="morePanel"><span>更多<i class="menu-caret">▾</i></span></summary>
+            <div class="popover-panel more-panel" id="morePanel">
+			<button id="quickCaptureButton" type="button" aria-keyshortcuts="Control+Shift+N Meta+Shift+N"><span>收集箱速记</span><kbd>Ctrl+Shift+N</kbd></button>
+            <button id="batchMigrateTextPackButton" type="button"><span>批量将 .md 转换为 TextPack</span></button>
+              <button id="linkImageFolderButton" type="button" hidden><span>关联图片文件夹</span></button>
+              <span class="menu-label" data-windows-integration hidden>Windows 集成</span>
+              <button id="registerOpenWithButton" type="button" data-windows-integration hidden><span>添加到右键打开方式</span></button>
+              <button id="defaultMarkdownButton" type="button" data-windows-integration hidden><span>设为默认 .md 程序</span></button>
               <div class="popover-divider"></div>
               <button id="helpButton" type="button" aria-haspopup="dialog" aria-controls="helpDialog"><span>使用帮助</span></button>
             </div>
           </details>
         </nav>
-        <div class="mode-switch" id="mobileModeSwitch" role="group" aria-label="编辑模式">
-          <button class="mode-button active" id="wysiwygMode" type="button" aria-pressed="true" aria-keyshortcuts="Control+1 Meta+1">所见即所得</button>
-          <button class="mode-button" id="markdownMode" type="button" aria-pressed="false" aria-keyshortcuts="Control+2 Meta+2">源码</button>
-          <button class="mode-button" id="readerMode" type="button" aria-pressed="false" aria-keyshortcuts="Control+3 Meta+3">阅读</button>
-        </div>
+      </div>
+
+      <!-- 中间：Obsidian 风格笔记页签栏 -->
+      <div class="topbar-center">
+        <div id="docTabsBar" class="doc-tabs-bar" role="tablist" aria-label="已打开的笔记页签"></div>
+      </div>
+      <span hidden><span id="mobileDocumentName">未命名.md</span><span id="mobileDirtyState"></span></span>
+
+      <!-- 右侧：固定在最右侧 -->
+      <div class="topbar-right">
+        <span id="countText" class="topbar-count-badge" aria-live="off">0 字符</span>
+        <button class="tool-button obsidian-mode-btn" id="toggleEditReadBtn" type="button" title="当前：编辑模式（点击切换到阅读模式）">
+          ✏️ 编辑模式
+        </button>
+        <button class="mobile-chrome-toggle" id="mobileChromeToggle" type="button" title="收起/展开格式工具栏" aria-expanded="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 12.5 10 7.5 15 12.5" />
+          </svg>
+          <span class="mobile-chrome-toggle-label">收起格式工具栏</span>
+        </button>
+        <div id="mobileModeSwitch" hidden></div>
       </div>
     </header>
 
     <main class="main-area">
+      <div id="vault-backdrop" class="vault-backdrop" hidden></div>
+
+      <!-- 左侧本地仓库目录树 -->
+      <aside id="vault-sidebar" class="vault-sidebar" aria-label="本地仓库">
+        <div class="vault-header">
+          <span id="vault-title" class="vault-title" title="点击回到仓库根目录">本地仓库</span>
+          <div class="vault-actions">
+            <button id="btn-pick-vault" type="button" title="切换本地仓库文件夹">📂</button>
+            <button id="btn-refresh-vault" type="button" title="立即刷新目录">🔄</button>
+          </div>
+        </div>
+        <div class="vault-toolbar">
+          <button id="btn-vault-new-note" type="button" title="新建 TextPack 笔记">📝</button>
+          <button id="btn-vault-new-folder" type="button" title="新建文件夹">📁+</button>
+          <button id="btn-vault-sort" type="button" title="切换排序（A-Z / Z-A）">⇅</button>
+          <button id="btn-vault-collapse" type="button" title="全部折叠 / 展开">⇕</button>
+        </div>
+        <div class="vault-search-box">
+        <input id="vault-search-input" type="search" placeholder="筛选文件名..." autocomplete="off" />
+        <button id="btn-open-global-search" class="vault-global-search-btn" type="button" title="全文搜索所有笔记（Ctrl+K）">🔍</button>
+      </div>
+        <div id="vault-tree" class="vault-tree"></div>
+	  
+		<div id="vault-tree" class="vault-tree"></div>
+		  <div class="vault-footer">
+			<button id="btn-vault-trash" class="vault-trash-btn" type="button" title="打开仓库回收站 (.trash)">
+			  <span class="vault-trash-btn-left"><span>🗑</span><span>回收站</span></span>
+			  <span id="vault-trash-badge" class="vault-trash-badge" hidden>0</span>
+			</button>
+		  </div>
+    </aside>
+      </aside>
+
       <nav class="outline-panel" id="outlinePanel" aria-labelledby="outlineTitle" hidden>
         <header class="outline-heading"><div><span class="outline-kicker">文档导航</span><h2 id="outlineTitle">章节大纲</h2></div><button class="icon-button" id="outlineCloseButton" type="button" title="收起大纲" aria-label="收起章节大纲">×</button></header>
         <p class="outline-empty" id="outlineEmpty">添加 Markdown 标题后，章节会显示在这里。</p>
         <ol class="outline-list" id="outlineList"></ol>
       </nav>
+
       <div class="workspace">
         <form class="find-replace-panel" id="findReplacePanel" role="search" aria-label="查找和替换" hidden>
           <div class="find-replace-row">
@@ -113,10 +245,7 @@
         <section class="editor-panel" id="editorPanel" aria-label="Markdown 编辑器">
           <div id="editor" aria-hidden="false"></div>
           <div class="large-file-panel hidden" id="largeFilePanel" aria-hidden="true">
-            <div
-              id="largeFileEditor"
-              aria-label="Markdown 编辑器"
-            ></div>
+            <div id="largeFileEditor" aria-label="Markdown 编辑器"></div>
           </div>
         </section>
 
@@ -127,6 +256,122 @@
     </main>
   </div>
 
+  <!-- 仿 Obsidian 左侧目录树右键菜单 -->
+  <div id="vault-context-menu" class="vault-context-menu" hidden></div>
+  <div id="statusText" class="status-toast" role="status" aria-live="polite"></div>
+  <div id="tab-context-menu" class="vault-context-menu" hidden></div>
+
+  <!-- 移动文件/文件夹弹窗 -->
+  <dialog class="workspace-dialog" id="vaultMoveDialog" aria-labelledby="vaultMoveTitle">
+    <header class="workspace-dialog-header">
+      <div>
+        <div class="dialog-eyebrow">仓库整理</div>
+        <h2 id="vaultMoveTitle">移动到文件夹</h2>
+      </div>
+      <button class="icon-button" id="closeVaultMoveBtn" type="button" title="关闭（Esc）" aria-label="关闭">×</button>
+    </header>
+    <p class="workspace-dialog-intro" id="vaultMoveDesc">选择目标文件夹：</p>
+    <input id="vaultMoveFilterInput" class="vault-move-filter" type="search" placeholder="输入文件夹名称快速筛选..." autocomplete="off" />
+    <div class="document-list" id="vaultMoveList"></div>
+    <footer class="workspace-dialog-actions">
+      <button id="cancelVaultMoveBtn" type="button">取消</button>
+    </footer>
+  </dialog>
+
+  <!-- 删除确认弹窗 -->
+  <dialog class="workspace-dialog save-confirm-dialog" id="vaultDeleteDialog" aria-labelledby="vaultDeleteTitle">
+    <header class="workspace-dialog-header">
+      <div>
+        <div class="dialog-eyebrow">删除确认</div>
+        <h2 id="vaultDeleteTitle">确定删除此项目？</h2>
+      </div>
+    </header>
+    <p class="workspace-dialog-intro" id="vaultDeleteDesc"></p>
+    <footer class="workspace-dialog-actions save-confirm-actions">
+      <button id="cancelVaultDeleteBtn" type="button" autofocus>取消</button>
+      <button class="primary vault-danger-btn" id="confirmVaultDeleteBtn" type="button">确认删除</button>
+    </footer>
+  </dialog>
+  
+	<!-- 仓库回收站弹窗 -->
+	<dialog class="workspace-dialog vault-trash-dialog" id="vaultTrashDialog" aria-labelledby="vaultTrashTitle">
+	  <header class="workspace-dialog-header">
+		<div>
+		  <div class="dialog-eyebrow">防误删保护 (.trash)</div>
+		  <h2 id="vaultTrashTitle">回收站</h2>
+		</div>
+		<button class="icon-button" id="closeVaultTrashBtn" type="button" title="关闭（Esc）" aria-label="关闭">×</button>
+	  </header>
+	  <p class="workspace-dialog-intro">已删除的笔记和文件夹保存在仓库根目录的 .trash 隐藏目录中，可随时恢复到原位置。</p>
+	  <div class="document-list vault-trash-list" id="vaultTrashList"></div>
+	  <footer class="workspace-dialog-actions vault-trash-actions">
+		<button class="vault-danger-outline-btn" id="emptyVaultTrashBtn" type="button">清空回收站</button>
+		<button id="doneVaultTrashBtn" type="button">关闭</button>
+	  </footer>
+	</dialog>
+
+	<!-- Ctrl+K 全局全文搜索与快速跳转弹窗 -->
+	<dialog class="global-search-dialog" id="globalSearchDialog" aria-label="全局全文搜索">
+	  <div class="global-search-frame">
+		<div class="global-search-header">
+		  <span class="global-search-icon" aria-hidden="true">🔍</span>
+		  <input id="globalSearchInput" type="text" placeholder="全文搜索笔记标题或正文（空格分隔多关键词）..." autocomplete="off" spellcheck="false" />
+		  <button id="globalSearchClearBtn" class="global-search-clear" type="button" title="清空" aria-label="清空" hidden>×</button>
+		  <kbd class="global-search-esc">ESC</kbd>
+		</div>
+		<div class="global-search-meta" id="globalSearchMeta">准备搜索…</div>
+		<div class="global-search-list" id="globalSearchList" role="listbox" aria-label="搜索结果"></div>
+		<footer class="global-search-footer">
+		  <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+		  <span><kbd>Enter</kbd> 打开</span>
+		  <span><kbd>Ctrl+K</kbd> 随时唤起</span>
+		</footer>
+	  </div>
+	</dialog>
+
+
+	<!-- 批量将 .md 转为 .textpack 弹窗 -->
+	<dialog class="workspace-dialog vault-migrate-dialog" id="vaultMigrateDialog" aria-labelledby="vaultMigrateTitle">
+	  <header class="workspace-dialog-header">
+		<div>
+		  <div class="dialog-eyebrow">格式迁移 (.md → .textpack)</div>
+		  <h2 id="vaultMigrateTitle">批量转换为 TextPack</h2>
+		</div>
+		<button class="icon-button" id="closeVaultMigrateBtn" type="button" title="关闭（Esc）" aria-label="关闭">×</button>
+	  </header>
+
+	  <section id="vaultMigrateConfirmPanel" class="vault-migrate-section">
+		<p class="vault-migrate-intro" id="vaultMigrateIntro"></p>
+		<ul class="vault-migrate-notes">
+		  <li>
+			自动查找并打包正文引用的本地图片进 <code>assets/</code>（支持标准 Markdown 与 Obsidian <code>![[图片]]</code> / 同级 <code>附件</code> 文件夹）。
+			<span class="vault-migrate-subline">原外部图片与非图片附件保留不删，避免多篇笔记共用丢图。</span>
+		  </li>
+		  <li>自动写入永久 <code>noteId</code>，转换后立刻支持防断链内链、置顶、多标签与孤儿图片清理。</li>
+		  <li>转换后的旧 <code>.md</code> 文件全部<strong>安全移入左下角回收站 (.trash)</strong>，抽查无误后再手动清空。</li>
+		</ul>
+	  </section>
+
+	  <section id="vaultMigrateProgressPanel" class="vault-migrate-section vault-migrate-progress" hidden>
+		<div class="vault-migrate-progress-head">
+		  <strong id="vaultMigratePhase">正在准备…</strong>
+		</div>
+		<progress id="vaultMigrateProgress" max="1" value="0"></progress>
+		<p class="vault-migrate-detail" id="vaultMigrateDetail"></p>
+	  </section>
+
+	  <section id="vaultMigrateResultPanel" class="vault-migrate-section" hidden>
+		<p class="vault-migrate-intro" id="vaultMigrateResultSummary"></p>
+		<pre id="vaultMigrateErrors" class="vault-migrate-errors" hidden></pre>
+	  </section>
+
+	  <footer class="workspace-dialog-actions">
+		<button id="cancelVaultMigrateBtn" type="button">取消</button>
+		<button class="primary" id="startVaultMigrateBtn" type="button">开始转换</button>
+	  </footer>
+	</dialog>
+
+  <!-- 原有弹窗保持完整不变 -->
   <dialog class="workspace-dialog" id="recentDialog" aria-labelledby="recentTitle">
     <header class="workspace-dialog-header"><div><div class="dialog-eyebrow">回到文档</div><h2 id="recentTitle">最近打开</h2></div><button class="icon-button" id="closeRecentButton" type="button" title="关闭（Esc）" aria-label="关闭最近打开">×</button></header>
     <p class="workspace-dialog-intro">打开文档时，接着上次的位置和视图继续。</p>
@@ -146,222 +391,43 @@
     <footer class="workspace-dialog-actions save-confirm-actions"><button id="cancelDiscardButton" type="button" autofocus>取消</button><button class="quiet-button" id="discardChangesButton" type="button">放弃更改</button><button class="primary" id="saveAndContinueButton" type="button">保存并继续</button></footer>
   </dialog>
 
-  <dialog
-    class="help-dialog"
-    id="helpDialog"
-    aria-labelledby="helpDialogTitle"
-    aria-describedby="helpDialogSummary"
-  >
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpDialogTitle" aria-describedby="helpDialogSummary">
     <div class="help-dialog-frame">
-      <header class="help-dialog-header">
-        <div>
-          <div class="help-dialog-kicker">滚猫md</div>
-          <h2 id="helpDialogTitle">使用帮助</h2>
-        </div>
-        <button
-          class="help-dialog-close"
-          id="closeHelpButton"
-          type="button"
-          title="关闭（Esc）"
-          aria-label="关闭帮助"
-          aria-keyshortcuts="Escape"
-          autofocus
-        >×</button>
-      </header>
-
-      <div class="help-dialog-content">
-        <p class="help-dialog-summary" id="helpDialogSummary">
-          从这里了解常用操作。关闭后，随时可以从“更多”→“使用帮助”再次查看。
-        </p>
-
-        <div class="help-grid">
-          <section class="help-section help-section-wide" aria-labelledby="helpWindowsTitle">
-            <h3 id="helpWindowsTitle">1. 设置打开方式（Windows）</h3>
-            <ol class="help-note-list">
-              <li><strong>更多 → 添加到右键打开方式：</strong>添加后，右键点击 Markdown 或 TextPack 文件，在“打开方式”中选择“滚猫md”。</li>
-              <li><strong>更多 → 设为默认 .md 程序：</strong>打开 Windows 默认应用设置，找到 <code>.md</code>，选择“滚猫md”并确认。以后双击 Markdown 文件即可打开。</li>
-            </ol>
-            <p>这两项仅 Windows 版提供，无需管理员权限。请先把 EXE 放到常用目录；移动 EXE 后，从新位置运行并重新添加打开方式。</p>
-          </section>
-
-          <section class="help-section help-section-wide" aria-labelledby="helpPasteTitle">
-            <h3 id="helpPasteTitle">2. 网页图文与 TextPack</h3>
-            <p>在网页选中文字和图片，<kbd>Ctrl</kbd> + <kbd>C</kbd> 复制，再在编辑区 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴。会保留主要内容顺序、标题、列表和基础样式，复杂排版会简化；无法下载的图片会保留链接。</p>
-            <p>想把正文和图片装进一个文件，使用“更多”→“新建 TextPack”，粘贴后保存即可。空白未保存文档成功贴入网页图片时也会自动采用 TextPack。</p>
-            <p>已有 Markdown 可用“更多”→“另存为 TextPack”打包本地图片。直接打开 <code>.textpack</code> 可继续编辑，图片随文件移动；已有网络图片会保留原网址。暂不支持直接打开 <code>.textbundle</code> 文件夹。</p>
-          </section>
-
-          <section class="help-section" aria-labelledby="helpFilesTitle">
-            <h3 id="helpFilesTitle">文件</h3>
-            <dl class="help-shortcut-list">
-              <div><dt>新建</dt><dd><kbd>Ctrl</kbd> + <kbd>N</kbd></dd></div>
-              <div><dt>打开</dt><dd><kbd>Ctrl</kbd> + <kbd>O</kbd></dd></div>
-              <div><dt>保存</dt><dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd></div>
-              <div><dt>另存为</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></dd></div>
-              <div><dt>导出图片</dt><dd>“更多”→“导出全文图片”</dd></div>
-            </dl>
-            <p>
-              Windows 版可将 <code>.md</code>、<code>.markdown</code>、<code>.mdown</code>、<code>.mkd</code>、<code>.txt</code> 或 <code>.textpack</code>
-              直接拖到窗口打开。
-            </p>
-            <p>“导出全文图片”会预览导出进度，一页保存 PNG，长文多页打包 ZIP；最终写入前可以取消。</p>
-            <p>“更多”→“插入本地图片”支持 PNG、JPEG、GIF、WebP（每图最多 32 MiB），也可直接粘贴截图。TextPack 将图片保存在文件内；Windows 和 Android 的普通 Markdown 需先保存，图片存入文档旁的 <code>assets</code> 文件夹。</p>
-            <p>Windows 会自动显示文档目录内的相对图片。Android 先用“更多”→“关联图片文件夹”授权文档所在目录，需要所用文件管理器支持目录访问。</p>
-            <p>本地图片暂不支持 SVG、绝对路径和 <code>../</code> 越级路径。普通 Markdown 另存到其他目录时，请一同复制 <code>assets</code> 等图片附件；TextPack 会保留包内图片。</p>
-          </section>
-
-          <section class="help-section" aria-labelledby="helpViewsTitle">
-            <h3 id="helpViewsTitle">视图</h3>
-            <dl class="help-shortcut-list">
-              <div><dt>所见即所得</dt><dd><kbd>Ctrl</kbd> + <kbd>1</kbd></dd></div>
-              <div><dt>源码</dt><dd><kbd>Ctrl</kbd> + <kbd>2</kbd></dd></div>
-              <div><dt>阅读</dt><dd><kbd>Ctrl</kbd> + <kbd>3</kbd></dd></div>
-              <div><dt>跳转到行</dt><dd><kbd>Ctrl</kbd> + <kbd>G</kbd></dd></div>
-            </dl>
-            <p>
-              三个模式中打开查找和替换都会保持当前界面；阅读模式也允许替换，内容会即时刷新。
-            </p>
-            <p>普通文档从所见即所得或阅读视图跳转到行时，会切换到源码视图以精确定位。</p>
-            <p>
-              点击视图按钮或按 Ctrl+1/2/3 切换时，会尽量保留当前正在阅读的段落位置；文首、文末和大文档也支持位置恢复。
-              排版与换行差异可能带来少量偏移，缺少可匹配文字时按阅读进度恢复。“跳转到行”优先定位到指定行。
-            </p>
-            <p>“大纲”可跳转到章节并标出当前位置；“阅读设置”可完全关闭或重新启用大纲，也可调整字号、行距、1200 / 1600 / 2100 px 或全宽排版。</p>
-            <p>“更多”→“最近打开”保留最近 20 份文档，可继续上次阅读。选中文字后，可用“更多”→“选中内容复制为图片”分享；代码块右上角也可以直接复制代码。</p>
-          </section>
-
-          <section class="help-section" aria-labelledby="helpFindTitle">
-            <h3 id="helpFindTitle">查找和替换</h3>
-            <p>输入搜索词后自动跳到第一个结果，并高亮全部命中的原文。当前结果使用更深的底色和下划线；清空搜索词或关闭面板后清除高亮。</p>
-            <dl class="help-shortcut-list">
-              <div><dt>打开面板</dt><dd><kbd>Ctrl</kbd> + <kbd>F</kbd></dd></div>
-              <div><dt>下一个</dt><dd><kbd>Enter</kbd></dd></div>
-              <div><dt>上一个</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd></dd></div>
-              <div><dt>关闭</dt><dd><kbd>Esc</kbd></dd></div>
-            </dl>
-            <p>
-              查找和替换均支持 <code>\n</code>（换行）、<code>\r</code>（回车）、
-              <code>\t</code>（制表符）和 <code>\\</code>（反斜杠）。
-            </p>
-            <p class="help-example">
-              <strong>合并空行：</strong>查找 <code>\n\n</code>，替换为 <code>\n</code>。
-            </p>
-          </section>
-
-          <section class="help-section" aria-labelledby="helpSafetyTitle">
-            <h3 id="helpSafetyTitle">保存与安全</h3>
-            <ul class="help-note-list">
-              <li>标题栏的 <code>*</code> 和文件名旁的圆点表示有未保存更改。切换文档或关闭前可以保存、放弃更改或取消。</li>
-              <li>未保存内容会在本机自动保留最多 5 份恢复草稿，可从“更多”→“恢复草稿”找回；请用“保存”写入文档文件。</li>
-              <li>仅打开有效的 UTF-8 文本（可带 UTF-8 BOM）；其他编码会被拒绝，防止乱码覆盖原文件。</li>
-              <li>保存采用安全替换流程，并尽量保留 BOM 和原文档的换行风格。</li>
-              <li>重要文件仍建议另行备份。</li>
-            </ul>
-          </section>
-        </div>
-      </div>
-      <footer class="help-dialog-actions">
-        <label class="help-startup-option" for="hideStartupHelp"><input id="hideStartupHelp" type="checkbox">下次不再展示</label>
-        <button id="helpDoneButton" type="button">关闭</button>
-      </footer>
+      <header class="help-dialog-header"><div><div class="help-dialog-kicker">Aster Notes</div><h2 id="helpDialogTitle">使用帮助</h2></div><button class="help-dialog-close" id="closeHelpButton" type="button" title="关闭（Esc）" aria-label="关闭帮助" aria-keyshortcuts="Escape" autofocus>×</button></header>
+      <div class="help-dialog-content"><p class="help-dialog-summary" id="helpDialogSummary">常用快捷键：Ctrl+N 新建、Ctrl+O 打开、Ctrl+S 保存、Ctrl+F 查找替换、Ctrl+1/2/3 切换编辑、源码与阅读模式。</p></div>
+      <footer class="help-dialog-actions"><label class="help-startup-option" for="hideStartupHelp"><input id="hideStartupHelp" type="checkbox">下次不再展示</label><button id="helpDoneButton" type="button">关闭</button></footer>
     </div>
   </dialog>
 
-  <dialog
-    class="image-export-dialog"
-    id="imageExportDialog"
-    aria-labelledby="imageExportDialogTitle"
-    aria-describedby="imageExportDialogDescription"
-  >
+  <dialog class="image-export-dialog" id="imageExportDialog" aria-labelledby="imageExportDialogTitle" aria-describedby="imageExportDialogDescription">
     <div class="image-export-dialog-frame">
-      <header class="image-export-dialog-header">
-        <div>
-          <div class="image-export-dialog-kicker">PNG 图片</div>
-          <h2 id="imageExportDialogTitle">导出图片</h2>
-        </div>
-      </header>
-
+      <header class="image-export-dialog-header"><div><div class="image-export-dialog-kicker">PNG 图片</div><h2 id="imageExportDialogTitle">导出图片</h2></div></header>
       <div class="image-export-dialog-content">
         <section class="image-export-dialog-panel" id="imageExportConfirmPanel">
-          <p id="imageExportDialogDescription">
-            导出将在确认后开始。内容较多时会自动生成多张 PNG，并打包为 ZIP。
-          </p>
-          <p class="image-export-dialog-note" id="imageExportConfirmNote">
-            每张图片最长约为两张竖版 A4；最终写入前可以取消，取消后不会生成目标文件。
-          </p>
+          <p id="imageExportDialogDescription">导出将在确认后开始。内容较多时会自动生成多张 PNG，并打包为 ZIP。</p>
+          <p class="image-export-dialog-note" id="imageExportConfirmNote">每张图片最长约为两张竖版 A4；最终写入前可以取消，取消后不会生成目标文件。</p>
         </section>
-
-        <section
-          class="image-export-dialog-panel image-export-progress-panel"
-          id="imageExportProgressPanel"
-          aria-live="polite"
-          aria-atomic="true"
-          hidden
-        >
-          <div class="image-export-progress-heading">
-            <strong id="imageExportPhase">正在解析文档</strong>
-            <span id="imageExportProgressValue" aria-hidden="true"></span>
-          </div>
-          <progress
-            id="imageExportProgress"
-            max="1"
-            aria-labelledby="imageExportPhase"
-            aria-describedby="imageExportDetail imageExportStats"
-          ></progress>
+        <section class="image-export-dialog-panel image-export-progress-panel" id="imageExportProgressPanel" aria-live="polite" aria-atomic="true" hidden>
+          <div class="image-export-progress-heading"><strong id="imageExportPhase">正在解析文档</strong><span id="imageExportProgressValue" aria-hidden="true"></span></div>
+          <progress id="imageExportProgress" max="1" aria-labelledby="imageExportPhase" aria-describedby="imageExportDetail imageExportStats"></progress>
           <p id="imageExportDetail">正在准备导出…</p>
           <p class="image-export-stats" id="imageExportStats" hidden></p>
         </section>
       </div>
-
-      <footer class="image-export-dialog-actions">
-        <button id="cancelImageExportButton" type="button">取消</button>
-        <button class="primary" id="startImageExportButton" type="button">开始导出</button>
-      </footer>
+      <footer class="image-export-dialog-actions"><button id="cancelImageExportButton" type="button">取消</button><button class="primary" id="startImageExportButton" type="button">开始导出</button></footer>
     </div>
   </dialog>
 
-  <dialog
-    class="go-to-line-dialog"
-    id="goToLineDialog"
-    aria-labelledby="goToLineTitle"
-    aria-describedby="goToLineSummary goToLineError"
-  >
+  <dialog class="go-to-line-dialog" id="goToLineDialog" aria-labelledby="goToLineTitle" aria-describedby="goToLineSummary goToLineError">
     <form class="go-to-line-form" id="goToLineForm" method="dialog" novalidate>
-      <header class="go-to-line-header">
-        <h2 id="goToLineTitle">跳转到行</h2>
-        <button
-          class="go-to-line-close"
-          id="closeGoToLineButton"
-          type="button"
-          title="关闭（Esc）"
-          aria-label="关闭跳转到行"
-          aria-keyshortcuts="Escape"
-        >×</button>
-      </header>
-
+      <header class="go-to-line-header"><h2 id="goToLineTitle">跳转到行</h2><button class="go-to-line-close" id="closeGoToLineButton" type="button" title="关闭（Esc）" aria-label="关闭跳转到行" aria-keyshortcuts="Escape">×</button></header>
       <div class="go-to-line-content">
-        <p class="go-to-line-summary" id="goToLineSummary">
-          当前第 <output id="currentLineNumber">1</output> 行，共 <output id="totalLineNumber">1</output> 行
-        </p>
+        <p class="go-to-line-summary" id="goToLineSummary">当前第 <output id="currentLineNumber">1</output> 行，共 <output id="totalLineNumber">1</output> 行</p>
         <label for="goToLineInput">行号</label>
-        <input
-          id="goToLineInput"
-          name="line"
-          type="number"
-          min="1"
-          step="1"
-          inputmode="numeric"
-          autocomplete="off"
-          required
-          aria-keyshortcuts="Enter"
-        >
+        <input id="goToLineInput" name="line" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" required aria-keyshortcuts="Enter">
         <p id="goToLineError" role="alert" aria-live="assertive" hidden></p>
       </div>
-
-      <footer class="go-to-line-actions">
-        <button id="cancelGoToLineButton" type="button">取消</button>
-        <button class="primary" type="submit">跳转</button>
-      </footer>
+      <footer class="go-to-line-actions"><button id="cancelGoToLineButton" type="button">取消</button><button class="primary" type="submit">跳转</button></footer>
     </form>
   </dialog>
 

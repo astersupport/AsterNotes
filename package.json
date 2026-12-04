@@ -1,21 +1,21 @@
 {
-  "name": "rollcat-md",
-  "version": "0.5.6",
-  "description": "rollcat-md — a lightweight Markdown reader and editor for Windows and Android.",
-  "author": "sonicacd",
+  "name": "aster-notes",
+  "version": "0.1.0",
+  "description": "Aster Notes - a lightweight Markdown and TextPack notes app for Windows and Android.",
+  "author": "Jet",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sonicacd/rollcatmd.git"
+    "url": ""
   },
-  "homepage": "https://github.com/sonicacd/rollcatmd",
+  "homepage": "",
   "bugs": {
-    "url": "https://github.com/sonicacd/rollcatmd/issues"
+    "url": ""
   },
   "type": "module",
   "scripts": {
+    "tauri": "tauri",
     "build:renderer": "vite build --outDir dist-renderer --emptyOutDir",
-    "test": "node --test",
     "postinstall": "patch-package",
     "dev:vite": "vite",
     "dev": "tauri dev",
@@ -26,15 +26,7 @@
     "dist:win": "tauri build --no-bundle",
     "icons:android": "node scripts/sync-android-icons.mjs",
     "predist:android": "npm run icons:android",
-    "dist:android": "tauri android build --apk --target aarch64",
-    "test:browser": "node scripts/qa-textpack-browser.mjs",
-    "test:clipboard": "node scripts/qa-web-clipboard.mjs",
-    "test:paste-races": "node scripts/qa-paste-races.mjs",
-    "test:windows": "node scripts/qa-windows-integration.mjs",
-    "test:help": "node scripts/qa-startup-help.mjs",
-    "test:position": "node scripts/qa-view-position.mjs",
-    "test:find": "node scripts/qa-find-highlights.mjs",
-    "test:html-tables": "node scripts/qa-html-table-lists.mjs"
+    "dist:android": "tauri android build --apk --target aarch64"
   },
   "dependencies": {
     "@codemirror/commands": "^6.10.4",

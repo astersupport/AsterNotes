@@ -1,11 +1,11 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "com.sonicacd.rollcatmd",
+  "$schema": "./gen/schemas/desktop-schema.json",
+  "identifier": "com.jet.asternotes",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "滚猫md",
+        "title": "Aster Notes",
         "backgroundColor": "#f5f1ea"
       }
     ]

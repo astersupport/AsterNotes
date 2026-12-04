@@ -52,9 +52,9 @@ mod platform {
         },
     };
 
-    const APPLICATION_NAME: &str = "滚猫md";
-    const PROG_ID: &str = "RollcatMD.Document";
-    const CAPABILITIES_PATH: &str = "Software\\RollcatMD\\Capabilities";
+    const APPLICATION_NAME: &str = "Aster Notes";
+    const PROG_ID: &str = "AsterNotes.Document";
+    const CAPABILITIES_PATH: &str = "Software\\AsterNotes\\Capabilities";
     const EXTENSIONS: [&str; 6] = [".md", ".markdown", ".mdown", ".mkd", ".txt", ".textpack"];
 
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,8 +94,8 @@ mod platform {
         let prog_id_key = format!("Software\\Classes\\{PROG_ID}");
         let application_key = format!("Software\\Classes\\Applications\\{executable_name}");
         let mut entries = vec![
-            Entry::text(&prog_id_key, "", "滚猫md 文档"),
-            Entry::text(&prog_id_key, "FriendlyTypeName", "滚猫md 文档"),
+            Entry::text(&prog_id_key, "", "AsterNotes 文档"),
+            Entry::text(&prog_id_key, "FriendlyTypeName", "AsterNotes 文档"),
             Entry::text(format!("{prog_id_key}\\DefaultIcon"), "", &icon),
             Entry::text(format!("{prog_id_key}\\shell\\open\\command"), "", &command),
             Entry::text(&application_key, "FriendlyAppName", APPLICATION_NAME),
@@ -109,7 +109,7 @@ mod platform {
             Entry::text(
                 CAPABILITIES_PATH,
                 "ApplicationDescription",
-                "轻量 Markdown 与 TextPack 阅读编辑器",
+                "轻量 Markdown 与 TextPack 笔记软件",
             ),
             Entry::text(CAPABILITIES_PATH, "ApplicationIcon", &icon),
             Entry::text(
@@ -363,7 +363,7 @@ mod platform {
         impl TestRoot {
             fn new() -> Self {
                 let path = format!(
-                    "Software\\RollcatMD-AssociationTests-{}-{}-{}",
+                    "Software\\AsterNotes-AssociationTests-{}-{}-{}",
                     std::process::id(),
                     SystemTime::now()
                         .duration_since(UNIX_EPOCH)
@@ -384,7 +384,7 @@ mod platform {
                 // Never delete an association path or the shared parent test key.
                 assert!(self
                     .path
-                    .starts_with("Software\\RollcatMD-AssociationTests-"));
+                    .starts_with("Software\\AsterNotes-AssociationTests-"));
                 unsafe {
                     RegDeleteTreeW(HKEY_CURRENT_USER, wide(&self.path).as_ptr());
                 }
@@ -519,12 +519,12 @@ mod platform {
                 Entry::text("Software\\RegisteredApplications", "Other App", "Software\\Other\\Capabilities"),
             ];
             apply_plan(root.key.0, &preserved).unwrap();
-            let initial = registration_plan(Path::new("C:\\Old Folder\\rollcat-md.exe")).unwrap();
+            let initial = registration_plan(Path::new("C:\\Old Folder\\asternotes.exe")).unwrap();
             apply_plan(root.key.0, &initial).unwrap();
             for entry in &initial {
                 assert_eq!(read_value(root.key.0, &entry.key, &entry.name), entry.value);
             }
-            let updated = registration_plan(Path::new("D:\\新位置\\rollcat-md.exe")).unwrap();
+            let updated = registration_plan(Path::new("D:\\新位置\\asternotes.exe")).unwrap();
             apply_plan(root.key.0, &updated).unwrap();
             apply_plan(root.key.0, &updated).unwrap();
             for entry in updated.iter().chain(&preserved) {
