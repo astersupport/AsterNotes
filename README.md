@@ -95,7 +95,7 @@ npm run dist:android
 
 ### 📄 开源协议
 
-本项目遵循仓库根目录 `LICENSE` 文件所载开源协议。
+本项目以 GPL-3.0 发布，上游原有部分保留 Apache-2.0 声明。
 
 <p align="right"><a href="#aster-notes">⬆️ 返回顶部</a></p>
 
@@ -180,6 +180,6 @@ npm run dist:android
 
 ### 📄 License
 
-This project is licensed under the terms of the `LICENSE` file in the repository root.
+This project is licensed under the GPL-3.0 license, while the original upstream portions retain their Apache-2.0 license notice.
 
 <p align="right"><a href="#aster-notes">⬆️ Back to Top</a></p>

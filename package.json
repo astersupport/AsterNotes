@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Aster Notes - a lightweight Markdown and TextPack notes app for Windows and Android.",
   "author": "Jet",
-  "license": "Apache-2.0",
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": ""

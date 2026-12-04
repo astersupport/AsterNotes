@@ -1,0 +1,3 @@
+Aster Notes 整体以 GPL-3.0 开源；
+上游基础代码来自 sonicacd/tumblingcatmd（遵循 Apache-2.0）；
+「Aster Notes」名称与软件图标保留品牌标识（衍生修改版不得冒用官方名称与图标混淆用户）。
