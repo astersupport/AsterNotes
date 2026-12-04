@@ -1,0 +1,77 @@
+name: 🐛 Bug 反馈 / Bug Report
+description: 报告程序异常、界面错位或跨端同步问题 / Report a bug, UI issue, or sync problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请尽量提供运行平台、软件版本与复现步骤，方便我们快速定位。
+        Thank you for reporting an issue! Please provide your platform, app version, and steps to reproduce.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台 / Platform
+      multiple: true
+      options:
+        - Windows (桌面端 / Desktop)
+        - Android (手机端 / Mobile)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本与系统环境 / App Version & OS Environment
+      description: 填写 Aster Notes 版本号以及具体操作系统版本
+      placeholder: "例如 / e.g.: Aster Notes v1.0.0 | Windows 11 24H2 / Android 14 (小米澎湃 OS)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sync_used
+    attributes:
+      label: 是否配合 Syncthing 等同步工具使用 / Using Sync Tools (e.g. Syncthing)?
+      options:
+        - 否，仅单机本地使用 / No, single device only
+        - 是，使用 Syncthing 同步 / Yes, syncing via Syncthing
+        - 是，使用其他网盘或同步工具 / Yes, using other sync tools
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / Bug Description
+      description: 清晰描述发生了什么异常 / A clear and concise description of what the bug is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to Reproduce
+      description: 如何操作才能触发这个问题？ / How can we reproduce this behavior?
+      value: |
+        1. 打开 '...' / Open '...'
+        2. 点击 '...' / Click on '...'
+        3. 看到报错或异常 '...' / See error '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期表现 / Expected Behavior
+      description: 正常情况下应该是什么效果？ / What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图或日志 / Screenshots or Logs (可选 / Optional)
+      description: 可直接将截图拖拽粘贴到此框中 / Drag and drop screenshots or paste logs here.
+    validations:
+      required: false

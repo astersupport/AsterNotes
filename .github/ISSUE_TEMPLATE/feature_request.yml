@@ -1,0 +1,46 @@
+name: 💡 功能建议 / Feature Request
+description: 提出新功能想法、交互优化或 TextPack 生态改进建议 / Suggest a new feature or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出改进想法！如果建议涉及新功能，请尽量说明使用场景，方便评估双端交互。
+        Feature ideas are warmly welcome! Please describe your use case so we can design it well across Windows and Android.
+
+  - type: dropdown
+    id: target_platform
+    attributes:
+      label: 适用平台 / Target Platform
+      multiple: true
+      options:
+        - 双端通用 / Both Windows & Android
+        - Windows 桌面端 / Windows Desktop
+        - Android 手机端 / Android Mobile
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点 / Use Case & Problem
+      description: 你在什么场景下遇到了不便？希望解决什么问题？ / What problem does this feature solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望的实现方式 / Proposed Solution
+      description: 描述你理想中的操作流程或界面交互 / Describe how you would like this feature to work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 补充参考 / Additional Context (可选 / Optional)
+      description: 是否有其他软件的参考做法、截图或草图？ / Any mockups, screenshots, or examples from other apps?
+    validations:
+      required: false

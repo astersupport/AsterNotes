@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 阅读贡献指南 / Contributing Guide
+    url: https://github.com/astersupport/AsterNotes/blob/main/CONTRIBUTING.md
+    about: 提交代码或反馈问题前请先查阅开发约定 / Please check our development principles before contributing
+  - name: 📦 下载最新版本 / Latest Releases
+    url: https://github.com/astersupport/AsterNotes/releases
+    about: 请确认问题是否已在最新版本中修复 / Check if your issue is already resolved in the latest release
